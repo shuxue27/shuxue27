@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <meta charset="utf-8">
+    <title></title>
+</head>
+<body>
+    
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九儿的选择 · 红高粱空间法则</title>
+<style>
+  :root{
+    --bg:#0d0705;
+    --red:#b3261e;
+    --red-bright:#d63027;
+    --red-deep:#6e1812;
+    --gold:#c9a227;
+    --ink:#f0e2d0;
+    --muted:#a89480;
+    --card:rgba(30,16,11,.92);
+    --line:#4a2f22;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    background: radial-gradient(circle at 50% 28%, #3b120d 0%, #160906 45%, #0a0504 100%);
+    color:var(--ink);
+    font-family:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
+    min-height:100vh;
+    overflow-x:hidden;
+    line-height:1.9;
+  }
+
+  /* 红月与高粱地剪影 */
+  .moon{
+    position:fixed;top:6vh;left:50%;transform:translateX(-50%);
+    width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle at 40% 35%, #ffd9c9 0%, #e85a4a 45%, #9e1c15 78%, #5a0d09 100%);
+    box-shadow:0 0 80px rgba(211,48,39,.55), 0 0 160px rgba(179,38,30,.35);
+    opacity:.88;z-index:0;pointer-events:none;
+    filter:blur(.3px);
+  }
+  .field{
+    position:fixed;left:0;right:0;bottom:0;height:26vh;z-index:0;pointer-events:none;
+    background:
+      repeating-linear-gradient(82deg, transparent 0 18px, rgba(20,7,5,.85) 18px 21px),
+      linear-gradient(to top, #120605 0%, #2a0b08 45%, transparent 100%);
+    mask-image:linear-gradient(to top, black 30%, transparent 100%);
+    -webkit-mask-image:linear-gradient(to top, black 30%, transparent 100%);
+  }
+
+  .app{
+    position:relative;z-index:2;
+    width:100%;max-width:860px;margin:0 auto;
+    padding:22px 18px 46px;
+  }
+
+  header{
+    display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
+    border-bottom:1px solid rgba(201,162,39,.25);
+    padding-bottom:12px;margin-bottom:18px;
+  }
+  header .brand .kicker{
+    font-size:11px;letter-spacing:.35em;color:var(--gold);opacity:.9;
+  }
+  header .brand h1{
+    font-size:24px;font-weight:700;letter-spacing:.08em;margin-top:2px;
+    text-shadow:0 0 18px rgba(179,38,30,.6);
+  }
+  header .brand .sub{font-size:12px;color:var(--muted);}
+  .top-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+  .mini-btn{
+    background:rgba(42,22,15,.85);border:1px solid var(--line);
+    color:var(--muted);font-family:inherit;font-size:12px;
+    padding:6px 10px;border-radius:3px;cursor:pointer;transition:.2s;
+  }
+  .mini-btn:hover{border-color:var(--gold);color:var(--gold);}
+
+  .hud{
+    display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;
+  }
+  .chip{
+    background:rgba(26,14,10,.8);border:1px solid var(--line);
+    padding:5px 12px;border-radius:999px;font-size:12px;color:var(--muted);
+  }
+  .chip b{color:var(--gold);font-weight:600;}
+
+  .progress{
+    height:3px;background:rgba(255,255,255,.07);
+    border-radius:999px;overflow:hidden;margin-bottom:18px;
+  }
+  .progress > i{
+    display:block;height:100%;width:0;
+    background:linear-gradient(90deg,var(--red-deep),var(--red-bright),var(--gold));
+    transition:width .45s ease;
+  }
+
+  .stage-card{
+    background:var(--card);
+    border:1px solid rgba(201,162,39,.22);
+    border-radius:6px;
+    padding:26px 24px;
+    position:relative;
+    box-shadow:0 18px 50px rgba(0,0,0,.55);
+    backdrop-filter:blur(4px);
+  }
+  .stage-card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+    background:linear-gradient(to bottom,var(--red-bright),var(--red-deep));
+  }
+  .scene-title{
+    font-size:21px;color:var(--gold);font-weight:700;
+    margin-bottom:14px;letter-spacing:.04em;
+  }
+  .scene p{font-size:15.5px;margin-bottom:12px;color:#ead9c5;}
+  .scene p:last-child{margin-bottom:0;}
+  .quote{
+    border-left:2px solid var(--red-bright);
+    padding:8px 0 8px 14px;margin:14px 0;
+    color:#dfc7ad;font-style:italic;font-size:14.5px;
+    background:rgba(179,38,30,.08);
+  }
+
+  .choices{display:grid;gap:10px;margin-top:20px;}
+  .choice{
+    width:100%;text-align:left;cursor:pointer;
+    background:rgba(20,11,8,.85);
+    border:1px solid var(--line);
+    color:var(--ink);
+    padding:14px 16px;
+    border-radius:4px;
+    font-family:inherit;font-size:15px;
+    display:flex;gap:10px;align-items:flex-start;
+    transition:.2s;line-height:1.6;
+  }
+  .choice:hover{transform:translateX(4px);border-color:var(--red-bright);background:rgba(110,24,18,.55);}
+  .tag{
+    flex:0 0 auto;font-size:11px;letter-spacing:.12em;
+    padding:3px 8px;border-radius:2px;margin-top:2px;font-weight:700;
+  }
+  .tag-官{background:#6b201a;color:#ffd6ce;border:1px solid #9d3128;}
+  .tag-土{background:#5a461d;color:#f4e2a8;border:1px solid #8e7230;}
+  .tag-血{background:#1c1c1c;color:#e2e2e2;border:1px solid #666;}
+
+  .ending-label{
+    display:inline-block;font-size:11px;letter-spacing:.2em;
+    color:#ffb4aa;border:1px solid var(--red-bright);
+    background:rgba(179,38,30,.25);
+    padding:3px 10px;border-radius:2px;margin-bottom:12px;
+  }
+  .fable{
+    margin-top:16px;padding:14px 16px;
+    background:rgba(10,5,4,.75);
+    border:1px dashed rgba(201,162,39,.35);
+    font-size:13.5px;color:#cbb7a1;border-radius:4px;
+  }
+  .fable b{color:var(--gold);}
+  .canon{
+    margin-top:10px;padding:12px 15px;
+    background:rgba(201,162,39,.08);
+    border-left:2px solid var(--gold);
+    font-size:13px;color:#dfc9a8;border-radius:2px;
+  }
+  .canon b{color:var(--gold);}
+
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;}
+  .btn{
+    background:linear-gradient(135deg,#c92c22,#8d1a14);
+    border:1px solid #e05a4e;color:#fff;
+    padding:11px 20px;border-radius:4px;
+    font-family:inherit;font-size:14px;cursor:pointer;
+    box-shadow:0 6px 18px rgba(179,38,30,.35);
+    transition:.2s;
+  }
+  .btn:hover{filter:brightness(1.15);transform:translateY(-1px);}
+  .btn-ghost{
+    background:transparent;border:1px solid var(--line);
+    color:var(--muted);box-shadow:none;
+  }
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+
+  .interlude{text-align:center;padding:56px 20px;}
+  .interlude .num{font-size:12px;letter-spacing:.4em;color:var(--red-bright);}
+  .interlude h2{font-size:28px;color:var(--ink);margin:10px 0 6px;letter-spacing:.08em;}
+  .interlude p{color:var(--muted);font-size:14px;}
+
+  .ending-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px;}
+  .ending-item{
+    border:1px solid var(--line);background:rgba(16,9,7,.8);
+    padding:10px 12px;border-radius:4px;font-size:12.5px;
+  }
+  .ending-item.locked{opacity:.35;}
+  .ending-item b{color:var(--gold);display:block;font-size:12px;margin-bottom:2px;}
+
+  .fade{animation:fade .5s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+  .footer{
+    margin-top:26px;text-align:center;font-size:11.5px;
+    color:rgba(168,148,128,.7);line-height:1.9;
+  }
+
+  @media (max-width:640px){
+    .moon{width:150px;height:150px;top:4vh;}
+    header{flex-direction:column;align-items:flex-start;}
+    .stage-card{padding:20px 16px;}
+    .scene-title{font-size:18px;}
+  }
+</style>
+</head>
+<body>
+<div class="moon"></div>
+<div class="field"></div>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="kicker">RED SORGHUM · SPACE GAME</div>
+      <h1>九儿的选择</h1>
+      <div class="sub">从十六岁上轿，到高粱地中弹 · 官 / 土 / 血</div>
+    </div>
+    <div class="top-btns">
+      <button class="mini-btn" onclick="showGallery()">结局图鉴</button>
+      <button class="mini-btn" onclick="toggleFull()">全屏</button>
+      <button class="mini-btn" onclick="resetAll()">重开</button>
+    </div>
+  </header>
+
+  <div class="hud">
+    <div class="chip">章节 <b id="hudChapter">—</b></div>
+    <div class="chip">本次下注 <b id="hudBet">无</b></div>
+    <div class="chip">已解锁 <b id="hudUnlock">0 / 18</b></div>
+  </div>
+
+  <div class="progress"><i id="progressBar"></i></div>
+
+  <div id="stage"></div>
+
+  <div class="footer">
+    主线依《红高粱家族》九儿生平节点重构。<br>
+    键盘操作：按 1 / 2 / 3 选择，空格或回车继续。
+  </div>
+</div>
+
+<script>
+const CHAPTERS = {
+  1: {
+    act: "第一幕 · 民国十八年 · 花轿",
+    title: "十六岁 · 花轿与剪刀",
+    order: "1 / 6",
+    body: `
+      <p>父亲为了一头黑骡子，把你许给十八里坡烧酒坊的麻风病人单扁郎。花轿已经停在门口，轿帘是红的，里面像一口棺材。</p>
+      <p>你袖子里藏着一把剪刀。上轿之前，你还有一次下注的机会。</p>
+      <p>这片高粱地没有人在乎你愿不愿意。你要选的是：靠什么撑过今天。</p>
+    `,
+    choices: [
+      { key:"A", tag:"官", text:"认命上轿，守住“明媒正娶”的名分", bet:"官 · 礼法与婚约" },
+      { key:"B", tag:"土", text:"逃出高密东北乡，去投靠远亲", bet:"土 · 宗族与乡土" },
+      { key:"C", tag:"血", text:"把剪刀藏进袖子，上轿", bet:"血 · 身体与反抗" }
+    ]
+  },
+  2: {
+    act: "第二幕 · 回门 · 青杀口",
+    title: "三天回门 · 高粱地",
+    order: "2 / 6",
+    body: `
+      <p>三天回门，你骑着小毛驴经过青杀口。高粱长得比人高，风一吹，整片原野像红浪。</p>
+      <p>那个抬轿的男人——余占鳌——从高粱里走出来，把你抱下驴背。你认得他，他也认得你。</p>
+      <p>单扁郎是个麻风病人。你守了两夜空房。此刻高粱地没有法律，没有族长，没有维持会。</p>
+    `,
+    choices: [
+      { key:"A", tag:"官", text:"推开他，回单家守“妇道”", bet:"官 · 礼法与婚约" },
+      { key:"B", tag:"土", text:"跟他走，但要求他明媒正娶", bet:"土 · 乡土名分" },
+      { key:"C", tag:"血", text:"不推，也不问，跟他钻进高粱地", bet:"血 · 身体与野性" }
+    ]
+  },
+  3: {
+    act: "第三幕 · 单家父子死后",
+    title: "酒坊归谁 · 寡妇与掌柜",
+    order: "3 / 6",
+    body: `
+      <p>你回村时，单家父子已经死在村西水湾里。余占鳌做的，你心里清楚。他没有瞒你，也没有问你允不允许。</p>
+      <p>烧酒作坊现在空着。伙计们在看，单家亲戚在看，土匪也在看。你成了寡妇，也成了这块肥肉名义上的主人。</p>
+      <p>罗汉大爷还在。酒坊的灶还热。但秩序已经碎了，你得重新立一个。</p>
+    `,
+    choices: [
+      { key:"A", tag:"官", text:"请县长或族长立契，把产权坐实", bet:"官 · 法律与产权" },
+      { key:"B", tag:"土", text:"笼络罗汉大爷和伙计，靠人情撑住作坊", bet:"土 · 人情与伙计" },
+      { key:"C", tag:"血", text:"让余占鳌镇场，谁不服就让他来", bet:"血 · 暴力与庇护" }
+    ]
+  },
+  4: {
+    act: "第四幕 · 秃三炮绑票",
+    title: "三千块大洋 · 立身之本",
+    order: "4 / 6",
+    body: `
+      <p>土匪秃三炮把你绑走了。罗汉大爷和伙计们东拼西凑，凑了三千块大洋，把你赎回来。</p>
+      <p>余占鳌提着菜刀去了秃三炮的狗肉铺，把刀架在他脖子上。秃三炮用脑袋保证没动你，余占鳌才饶了他一命。</p>
+      <p>但这件事让你看清一件事：酒坊的生意，靠酿酒活不了，靠人情也活不了。你得决定以后靠什么站住。</p>
+    `,
+    choices: [
+      { key:"A", tag:"官", text:"去县里拜县长曹梦九为干爹，借官府的名头", bet:"官 · 权力庇护" },
+      { key:"B", tag:"土", text:"靠罗汉大爷和伙计们，把酒坊做扎实", bet:"土 · 人情与产业" },
+      { key:"C", tag:"血", text:"让余占鳌留在酒坊，以暴制暴", bet:"血 · 暴力秩序" }
+    ]
+  },
+  5: {
+    act: "第五幕 · 十八里红与胶平公路",
+    title: "一泡尿的酒 · 日本人的路",
+    order: "5 / 6",
+    body: `
+      <p>余占鳌往刚酿好的高粱酒里撒了一泡尿。罗汉大爷尝了一口，酒成了。你给它取名“十八里红”。</p>
+      <p>酒坊不是现代产业。它的法则和外面的高粱地一样：身体、偶然、越界，比洁净、规范、计算更管用。</p>
+      <p>但现在日本人来了，胶平公路要穿过高粱地。罗汉大爷被剥皮示众。你手里有一窖酒、十几个伙计、一个在高粱地里打游击的男人。</p>
+    `,
+    choices: [
+      { key:"A", tag:"官", text:"去维持会递状子，讨一个“说法”", bet:"官 · 法律与产权" },
+      { key:"B", tag:"土", text:"把酒分给伙计，把高粱藏进地窖", bet:"土 · 人情与土地" },
+      { key:"C", tag:"血", text:"把酒送到余占鳌的阵地上", bet:"血 · 暴力与生命" }
+    ]
+  },
+  6: {
+    act: "第六幕 · 高粱地 · 圆月",
+    title: "送饭 · 中弹",
+    order: "6 / 6",
+    body: `
+      <p>伙计们喝了十八里红，唱着“喝了咱的酒，一人敢走青杀口”，跟着余占鳌去伏击日军军车。</p>
+      <p>你做好了饭菜，挑着担子往阵地走。高粱地红得像血海，天边挂着一轮圆月。</p>
+      <p>你知道前面有机枪，但你还是走到了岔路口。</p>
+    `,
+    choices: [
+      { key:"A", tag:"官", text:"退回村里，等“上面”来处理", bet:"官 · 等待秩序" },
+      { key:"B", tag:"土", text:"把饭藏进地窖，保住豆官和伙计", bet:"土 · 保人" },
+      { key:"C", tag:"血", text:"继续往前走，把饭送到阵地上", bet:"血 · 以命换命" }
+    ]
+  }
+};
+
+const ENDINGS = {
+  "1A": {
+    label:"结局 1-A · 花轿里的名分",
+    title:"你守住了“明媒正娶”，但名分保护不了你",
+    body:`<p>你上了轿。单扁郎是麻风病人，你守了两夜空房，第三夜他也没敢近身。后来单家父子死了，你成了寡妇。名分给了你酒坊的“名义”，但没有给你任何实权。单家亲戚和族长随时可以来“代管”。你手里只有一把剪刀。</p>`,
+    fable:"<b>空间寓言：</b>官/礼法秩序在高粱地里只是一张纸。它登记你，不保护你。",
+    canon:"<b>小说原路径：</b>九儿确实上了轿，但她把剪刀藏进了袖子。她守住了身体，没有守“名分”。"
+  },
+  "1B": {
+    label:"结局 1-B · 逃出高粱地",
+    title:"你活下来了，但高粱地的传奇没有你",
+    body:`<p>你逃了。民国乡村，一个单身女子没有宗族保护、没有产权，大概率沦为流民或被掠。你也许活下来了，但酒坊、余占鳌、十八里红，全部与你无关。高粱地的空间不阻止你逃，但它也不为你提供任何新的秩序。</p>`,
+    fable:"<b>空间寓言：</b>逃离不是出路。高粱地外面，是另一套同样不保护弱者的秩序。",
+    canon:"<b>小说原路径：</b>九儿没有逃。她带着剪刀上了轿，在空间内部找活路。"
+  },
+  "1C": {
+    label:"结局 1-C · 剪刀在袖子里",
+    title:"你没有拒绝这片空间，你只是拒绝被它吃掉",
+    body:`<p>你带着剪刀上了轿。单扁郎不敢近身。回门那天，你在高粱地里遇见了余占鳌。剪刀没有用上，但它让你撑到了高粱地。</p><p>这是九儿第一次下注“血”——身体与反抗。不是暴力，是不肯认命。</p>`,
+    fable:"<b>空间寓言：</b>高粱地不保护你，但也不阻止你。你选哪种秩序，就是在选你信哪种活法。",
+    canon:"<b>小说原路径：</b>这正是九儿走的路。剪刀是她进入高粱地空间的第一张通行证。"
+  },
+  "2A": {
+    label:"结局 2-A · 回单家守妇道",
+    title:"你回到了礼法里，礼法把你活埋了",
+    body:`<p>你推开了余占鳌，回了单家。单扁郎是麻风病人，你守着一个空壳婚姻。后来单家父子死了，你成了寡妇。礼法给你“贞节”的名声，但没有给你任何力量。酒坊被亲戚和族长一点点拿走，你连罗汉大爷都留不住。</p>`,
+    fable:"<b>空间寓言：</b>礼法秩序在高粱地里只负责命名，不负责保护。",
+    canon:"<b>小说原路径：</b>九儿没有推开余占鳌。她在高粱地里“两颗蔑视人间法规的不羁心灵”贴在一起。"
+  },
+  "2B": {
+    label:"结局 2-B · 要一个名分",
+    title:"你向高粱地要了一张婚书，高粱地不认",
+    body:`<p>你让余占鳌明媒正娶。他也许答应了，但单家父子已经死了，单家亲戚、族长、官府都不认。婚书在高粱地里没有执行机关。你有了“名分”，但没有“秩序”。余占鳌仍然是那个在高粱地里出没的男人，你仍然要独自面对酒坊和土匪。</p>`,
+    fable:"<b>空间寓言：</b>乡土名分需要宗族和官府来执行，而这两者在这片空间里都失效了。",
+    canon:"<b>小说原路径：</b>九儿和余占鳌没有先要名分。他们先在高粱地里结合，后来才成为夫妻。秩序是事后追认的。"
+  },
+  "2C": {
+    label:"结局 2-C · 高粱地野合",
+    title:"你没有问“该不该”，你只问了“我想不想”",
+    body:`<p>你跟他钻进了高粱地。没有媒人，没有婚书，没有族长。这片空间没有产权边界，也没有礼法边界。余占鳌后来杀了单家父子，你默许了。你知道这意味着什么：你选择了“血”的秩序，也接受了它的代价。</p>`,
+    fable:"<b>空间寓言：</b>血性秩序能兑现生命力，但它不提供保护。你得到了余占鳌，也绑定了他的暴力。",
+    canon:"<b>小说原路径：</b>这正是原著的路径。莫言写的是“两颗蔑视人间法规的不羁心灵”。"
+  },
+  "3A": {
+    label:"结局 3-A · 立契确权",
+    title:"你拿到了纸，纸在高粱地里没有用",
+    body:`<p>你请族长或县长立契。契书也许写成了，但执行契书需要官府、需要宗族、需要有人来执行。高粱地里这些都没有。单家亲戚可以赖，土匪可以抢，伙计可以散。你手里有纸，但纸保护不了酒坊，也保护不了你。</p>`,
+    fable:"<b>空间寓言：</b>官/产权秩序失效，不是因为“没有法律”，而是因为法律没有执行者。",
+    canon:"<b>小说原路径：</b>九儿没有靠立契站稳。她靠的是余占鳌镇场，加上她自己“大行不拘细谨”的决断。"
+  },
+  "3B": {
+    label:"结局 3-B · 靠伙计撑住",
+    title:"人情能撑一阵，撑不住产权争夺",
+    body:`<p>你笼络罗汉大爷和伙计们。他们忠心，酒坊短期能转。但土匪、单家亲戚、官府都盯着这块肥肉。伙计们没有武装，没有契约，没有官方身份。人情能保住一时，保不住长期。你最终还是得找一个“镇场的人”。</p>`,
+    fable:"<b>空间寓言：</b>乡土人情不是主权。在高粱地里，它守得住人心，守不住空间。",
+    canon:"<b>小说原路径：</b>罗汉大爷和伙计们确实是酒坊的根基，但九儿同时让余占鳌进了酒坊。人情和暴力，她两个都用了。"
+  },
+  "3C": {
+    label:"结局 3-C · 余占鳌镇场",
+    title:"酒坊保住了，代价是你和暴力绑在了一起",
+    body:`<p>余占鳌镇场。酒坊保住了。伙计们“毕恭毕敬地成了我爷爷手下的顺民”。但你知道，酒坊的秩序不是酿酒，是暴力。余占鳌杀单家父子，是为了你；他镇场，也是以你的名义。英雄性和残酷性，从这一刻起就是同一件事。</p>`,
+    fable:"<b>空间寓言：</b>血性秩序有效，但它的有效等于以命换命。自由成立，因为保护机制不成立。",
+    canon:"<b>小说原路径：</b>这正是原著路径。有研究指出，酒坊的秩序“无一不是依靠野蛮和暴力进行征服的结果”。"
+  },
+  "4A": {
+    label:"结局 4-A · 拜县长为干爹",
+    title:"你借到了官府的名头，但名头不是你的",
+    body:`<p>你拜县长曹梦九为干爹。短期有用：官府的名头吓住了一些人。但县长不是你的武装，也不是你的产权。日本人来了，维持会来了，县长自己都未必站得住。干爹的名头在高粱地里是一种“借来的秩序”，借来的东西随时可以被收回。</p>`,
+    fable:"<b>空间寓言：</b>官/权力庇护是租来的，不是你的。它不能在高粱地里扎根。",
+    canon:"<b>小说原路径：</b>九儿确实用过这招。但它只是权宜之计，不是她最终的立身之本。"
+  },
+  "4B": {
+    label:"结局 4-B · 把酒坊做扎实",
+    title:"你把产业做大了，但产业挡不住枪",
+    body:`<p>你靠罗汉大爷和伙计们把酒坊做扎实。酒好，十八里红有名。但土匪绑票、日军修路、各方武装过境，产业越大，越像一块肥肉。高粱地没有产权边界，也没有武装保护。产业能让你活得好一点，但挡不住枪。</p>`,
+    fable:"<b>空间寓言：</b>产业逻辑需要产权和武装来保护，而这两样在高粱地里都稀缺。",
+    canon:"<b>小说原路径：</b>酒坊确实做起来了，但九儿从未只靠产业。她同时在下注“血”和“土”。"
+  },
+  "4C": {
+    label:"结局 4-C · 以暴制暴",
+    title:"你用暴力挡住了土匪，但暴力成了你的主人",
+    body:`<p>余占鳌留在酒坊，以暴制暴。秃三炮不敢再来，单家亲戚不敢伸手。但酒坊的秩序从此是余占鳌的秩序，不是你的秩序。你能借他的刀，但刀不归你握。高粱地的空间法则就是这样：谁有暴力，谁就是秩序。</p>`,
+    fable:"<b>空间寓言：</b>血性秩序是最直接的，但它不问你想要什么，只问你敢不敢。",
+    canon:"<b>小说原路径：</b>九儿和余占鳌的关系从来不是“谁控制谁”，而是两个人都被这片空间逼成了同一种人。"
+  },
+  "5A": {
+    label:"结局 5-A · 递状子",
+    title:"状子递出去了，然后呢？",
+    body:`<p>维持会接了状子。但他们先问：酒坊几口窖？伙计多少人？那个“在高粱地里打游击的男人”，跟你什么关系？在这片“三不管”地界，法律不是不存在——它存在，但它是被占领者拿来登记你、征收你、怀疑你的工具。状子递不出去，或者换来摊派和勒索。</p>`,
+    fable:"<b>空间寓言：</b>官/法律选项失效，因为法律已被侵略者与维持会垄断。产权和诉讼不是盾牌。",
+    canon:"<b>小说原路径：</b>九儿没有走这条路。小说里没有给九儿一条“合法讨说法”的路。"
+  },
+  "5B": {
+    label:"结局 5-B · 藏酒藏粮",
+    title:"藏得住酒，藏不住空间",
+    body:`<p>酒分给伙计，高粱藏进地窖。短期保住了人。但高粱地无边界、无围墙。日军扫荡、维持会搜查、各方武装过境，地窖藏不了一世。你不送酒给余占鳌，游击队缺补给，伏击窗口错过，公路继续切进来。最后你仍然会被迫走向“血”，只是代价更大。</p>`,
+    fable:"<b>空间寓言：</b>乡土自救能保住一部分人，保不住所有人。空间没有围墙，秩序就没有边界。",
+    canon:"<b>小说原路径：</b>九儿没有选“藏”。她选了把酒送出去。"
+  },
+  "5C": {
+    label:"结局 5-C · 送酒上前线",
+    title:"打得赢，代价是死",
+    body:`<p>酒送到余占鳌阵地上，变成伏击的燃料和胆气。小说里九儿走的就是这条路。但这不是“胜利”，是惨胜：九儿送饭途中被日军机枪击中，倒在高粱地里。余占鳌的队伍几乎全军覆没。血性秩序是这片空间里唯一还“有效”的逻辑，但它的有效等于以命换命。</p>`,
+    fable:"<b>空间寓言：</b>自由之所以成立，是因为保护机制不成立。英雄不是天生的，是空间规则把他逼出来的。",
+    canon:"<b>小说原路径：</b>这正是原著路径。九儿的死，是“血”的秩序的终极兑现。"
+  },
+  "6A": {
+    label:"结局 6-A · 退回村里",
+    title:"你等“上面”来处理，但“上面”不在高粱地里",
+    body:`<p>你退回村里，等官府、等维持会、等“上面”来处理。但高粱地里没有“上面”。机枪不会等，公路不会停，罗汉大爷的皮已经剥了。你活下来了，但酒坊、伙计、余占鳌，全部被这片空间吞掉。你成了另一个“等秩序”的人。</p>`,
+    fable:"<b>空间寓言：</b>等待秩序，等于把命交给一个不在场的保护者。",
+    canon:"<b>小说原路径：</b>九儿没有退。她挑着担子往前走。"
+  },
+  "6B": {
+    label:"结局 6-B · 保住豆官",
+    title:"你保住了人，但高粱地没有因此变好",
+    body:`<p>你把饭藏进地窖，把豆官和伙计往安全的地方送。你保住了一部分人。但余占鳌的队伍没有饭，伏击失败或惨胜，日军报复扫荡，高粱地进一步被清洗。你活下来了，豆官也活下来了。但“种的退化”不会因为一个母亲保住了儿子就停下来。</p>`,
+    fable:"<b>空间寓言：</b>保人是伦理，保空间是结构。伦理救不了结构。",
+    canon:"<b>小说原路径：</b>九儿让豆官上了战场，自己也往前走。她没有选“保”。"
+  },
+  "6C": {
+    label:"结局 6-C · 送饭到阵地",
+    title:"你走进了机枪的射程，也走进了红高粱的传说",
+    body:`<p>你挑着担子往前走。高粱地红得像血海。机枪响了。你倒下。余占鳌和伙计们抱着火罐、土雷冲向日军军车。九儿死了，但“红高粱”从此有了一个无法被规训的名字。</p><p>这条路的结局不是“赢了”，而是“没有被吃掉”。</p>`,
+    fable:"<b>空间寓言：</b>血性秩序不能拯救空间，但它让空间在被清洗之前，留下了一个不肯认命的姿态。",
+    canon:"<b>小说原路径：</b>这正是原著结局。九儿倒在送饭路上，余占鳌和伙计们几乎全部战死。"
+  }
+};
+
+const STORAGE_KEY = "jiuer_red_sorghum_unlocked_v1";
+let unlocked = [];
+try{
+  unlocked = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  if(!Array.isArray(unlocked)) unlocked = [];
+}catch(e){ unlocked = []; }
+
+let state = { chapter: 0, bet: "无" };
+
+const stage = document.getElementById("stage");
+const hudChapter = document.getElementById("hudChapter");
+const hudBet = document.getElementById("hudBet");
+const hudUnlock = document.getElementById("hudUnlock");
+const progressBar = document.getElementById("progressBar");
+
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(unlocked)); }catch(e){}
+}
+function updateHUD(){
+  hudChapter.textContent = state.chapter ? state.chapter + " / 6" : "—";
+  hudBet.textContent = state.bet || "无";
+  hudUnlock.textContent = unlocked.length + " / 18";
+  progressBar.style.width = (state.chapter ? (state.chapter / 6 * 100) : 0) + "%";
+}
+function render(html){
+  stage.innerHTML = '<div class="stage-card fade">' + html + '</div>';
+  updateHUD();
+}
+
+function intro(){
+  state = { chapter: 0, bet: "无" };
+  render(`
+    <div class="scene-title">红高粱空间之死的悖论</div>
+    <div class="scene">
+      <p>这不是一个“选好人还是坏人”的游戏。你替九儿做的每一次选择，都是在调用一种秩序：</p>
+      <p><span class="tag tag-官">官</span> 法律、官府、产权、礼法<br>
+         <span class="tag tag-土">土</span> 人情、宗族、乡土、伙计<br>
+         <span class="tag tag-血">血</span> 身体、暴力、野性、以命换命</p>
+      <p>问题是：在高密东北乡这片三县交界、无边界、无产权的空间里，哪一种秩序真的能保护她？</p>
+      <div class="quote">“他们杀人越货，精忠报国……在进步的同时，我真切感到种的退化。”</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="showInterlude(1)">开始 · 十六岁上轿</button>
+      <button class="btn btn-ghost" onclick="showGallery()">先看结局图鉴</button>
+    </div>
+  `);
+}
+
+function showInterlude(num){
+  state.chapter = num;
+  state.bet = "待选择";
+  const c = CHAPTERS[num];
+  updateHUD();
+  render(`
+    <div class="interlude">
+      <div class="num">${c.act}</div>
+      <h2>${c.title}</h2>
+      <p>按空格或点击进入这一章</p>
+      <div class="actions" style="justify-content:center;margin-top:24px;">
+        <button class="btn" onclick="showChapter(${num})">进入</button>
+      </div>
+    </div>
+  `);
+}
+
+function showChapter(num){
+  state.chapter = num;
+  const c = CHAPTERS[num];
+  const choicesHTML = c.choices.map((ch, idx) => `
+    <button class="choice" onclick="choose(${num}, '${ch.key}')">
+      <span class="tag tag-${ch.tag}">${idx+1} · ${ch.tag}</span>
+      <span>${ch.text}</span>
+    </button>
+  `).join("");
+
+  render(`
+    <div class="ending-label">${c.act}</div>
+    <div class="scene-title">${c.title}</div>
+    <div class="scene">${c.body}</div>
+    <div class="choices">${choicesHTML}</div>
+  `);
+}
+
+function choose(num, key){
+  const c = CHAPTERS[num];
+  const ch = c.choices.find(x => x.key === key);
+  state.bet = ch.bet;
+  const id = num + key;
+  const e = ENDINGS[id];
+
+  if(!unlocked.includes(id)){ unlocked.push(id); save(); }
+
+  const nextBtn = num < 6
+    ? `<button class="btn" onclick="showInterlude(${num+1})">继续 · 下一幕</button>`
+    : `<button class="btn" onclick="finale()">进入终局提问</button>`;
+
+  render(`
+    <div class="ending-label">${e.label}</div>
+    <div class="scene-title">${e.title}</div>
+    <div class="scene">${e.body}</div>
+    <div class="fable">${e.fable}</div>
+    <div class="canon">${e.canon}</div>
+    <div class="actions">
+      ${nextBtn}
+      <button class="btn btn-ghost" onclick="showGallery()">结局图鉴</button>
+      <button class="btn btn-ghost" onclick="intro()">从开头重来</button>
+    </div>
+  `);
+}
+
+function finale(){
+  state.bet = "终局";
+  render(`
+    <div class="ending-label">终局 · 空间之死</div>
+    <div class="scene-title">《红高粱》真正写的，也许不是“先辈多么英雄”</div>
+    <div class="scene">
+      <p>而是一个曾经能够容纳那种英雄的空间，如何消失得如此彻底，以至于“我”只能用讲述来徒劳地让它再“红”一次。</p>
+      <p>但那个空间本身包含着不可辩护的暴力与残酷——余占鳌杀单家父子、撒尿入酒，在高粱地法则里是生命力，在现代伦理下是恶。</p>
+      <div class="quote">如果被怀念的空间本身包含暴力与残酷，那么“种的退化”究竟是一种批判，还是一种需要被审视的怀旧？</div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="showGallery()">查看已解锁结局</button>
+      <button class="btn btn-ghost" onclick="intro()">重新开始</button>
+    </div>
+  `);
+}
+
+function showGallery(){
+  const items = Object.keys(ENDINGS).sort().map(id => {
+    const e = ENDINGS[id];
+    const has = unlocked.includes(id);
+    return `<div class="ending-item ${has ? '' : 'locked'}">
+      <b>${id} · ${has ? e.label : '未解锁'}</b>
+      ${has ? e.title : '继续游玩以解锁该分支'}
+    </div>`;
+  }).join("");
+
+  render(`
+    <div class="scene-title">结局图鉴</div>
+    <div class="scene"><p>已解锁 <b style="color:var(--gold)">${unlocked.length} / 18</b> 个分支。每个节点三个选项，对应官 / 土 / 血三种空间秩序。</p></div>
+    <div class="ending-grid">${items}</div>
+    <div class="actions">
+      <button class="btn" onclick="intro()">回到开头</button>
+    </div>
+  `);
+}
+
+function resetAll(){
+  if(confirm("确定清空已解锁结局并重新开始？")){
+    unlocked = [];
+    save();
+    intro();
+  }
+}
+
+function toggleFull(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }else{
+    document.exitFullscreen().catch(()=>{});
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  if(e.target && (e.target.tagName === "BUTTON" || e.target.tagName === "INPUT")) return;
+  if(e.key === "1" || e.key === "2" || e.key === "3"){
+    const btns = document.querySelectorAll(".choice");
+    const idx = Number(e.key) - 1;
+    if(btns[idx]) btns[idx].click();
+  }
+  if(e.key === " " || e.key === "Enter"){
+    e.preventDefault();
+    const mainBtn = document.querySelector(".actions .btn");
+    if(mainBtn) mainBtn.click();
+  }
+});
+
+intro();
+</script>
+</body>
+</html>
